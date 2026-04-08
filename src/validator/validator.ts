@@ -1,4 +1,5 @@
-/* ================= AGE VALIDATION ================= */
+// age validationn here 
+
 export const isValidAge = (dob: string) => {
   const birthDate = new Date(dob);
   const age = new Date().getFullYear() - birthDate.getFullYear();

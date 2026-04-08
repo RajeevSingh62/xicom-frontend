@@ -1,8 +1,9 @@
 "use client";
 
+
 import { createCandidate } from "@/src/services/api";
 import { FormValues } from "@/src/types/form.type";
-import { isValidAge } from "@/src/utils/validator";
+import { isValidAge } from "@/src/validator/validator";
 import { useForm, useFieldArray } from "react-hook-form";
 
 
