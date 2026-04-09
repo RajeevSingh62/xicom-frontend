@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { createCandidate, uploadFile } from "@/src/services/api";
 import { FormValues } from "@/src/types/form.type";
 import { isValidAge } from "@/src/validator/validator";
 import { useForm, useFieldArray } from "react-hook-form";
 
 export default function FormContainer() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { register, handleSubmit, watch, control } = useForm<FormValues>({
     defaultValues: {
       sameAsResidential: false,
@@ -25,9 +29,11 @@ export default function FormContainer() {
 
   const onSubmit = async (data: FormValues) => {
     if (!isValidAge(data.dob)) {
-      alert("Age must be at least 18");
+      toast.error("Age must be at least 18");
       return;
     }
+
+    setIsSubmitting(true);
 
     try {
       const documentsWithUrls = [];
@@ -61,9 +67,13 @@ export default function FormContainer() {
       };
 
       const res = await createCandidate(payload);
+      toast.success("Form submitted successfully!");
       console.log("SUCCESS:", res);
     } catch (err) {
       console.error(err);
+      toast.error("Submission failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -154,8 +164,11 @@ export default function FormContainer() {
           </div>
         ))}
 
-        <button className="submit-btn">Submit</button>
+        <button className="submit-btn" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Submitting..." : "Submit"}
+        </button>
       </form>
+      <ToastContainer position="top-right" autoClose={3000} />
     </div>
   );
 }
