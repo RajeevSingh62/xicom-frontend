@@ -1,7 +1,7 @@
 "use client";
 
 
-import { createCandidate } from "@/src/services/api";
+import { createCandidate, uploadFile } from "@/src/services/api";
 import { FormValues } from "@/src/types/form.type";
 import { isValidAge } from "@/src/validator/validator";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -38,35 +38,39 @@ const onSubmit = async (data: FormValues) => {
     return;
   }
 
-  const payload = {
-    firstName: data.firstName,
-    lastName: data.lastName,
-    email: data.email,
-    dob: data.dob,
-
-    residentialAddress: {
-      street1: data.resStreet1,
-      street2: data.resStreet2,
-    },
-
-    permanentAddress: data.sameAsResidential
-      ? {
-          street1: data.resStreet1,
-          street2: data.resStreet2,
-        }
-      : {
-          street1: data.perStreet1,
-          street2: data.perStreet2,
-        },
-
-    documents: data.documents.map((doc) => ({
-      fileName: doc.fileName,
-      fileType: doc.fileType,
-      file: doc.file?.[0],
-    })),
-  };
-
   try {
+    // Upload each document sequentially and collect URLs
+    const documentsWithUrls = [];
+    for (const doc of data.documents) {
+      if (doc.file && doc.file[0]) {
+        const uploadResponse = await uploadFile(doc.file[0]);
+        if (uploadResponse.success) {
+          documentsWithUrls.push({
+            fileName: doc.fileName,
+            fileType: doc.fileType,
+            fileUrl: uploadResponse.data.fileUrl,
+          });
+        } else {
+          throw new Error("Upload failed");
+        }
+      } else {
+        throw new Error("File missing");
+      }
+    }
+
+    // Construct the simplified flat payload
+    const payload = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      dob: data.dob,
+      resStreet1: data.resStreet1,
+      resStreet2: data.resStreet2,
+      perStreet1: data.sameAsResidential ? data.resStreet1 : data.perStreet1,
+      perStreet2: data.sameAsResidential ? data.resStreet2 : data.perStreet2,
+      documents: documentsWithUrls,
+    };
+
     const res = await createCandidate(payload);
     console.log("SUCCESS:", res);
   } catch (err) {
