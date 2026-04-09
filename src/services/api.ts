@@ -1,8 +1,9 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:5000/api";
+// const BASE_URL = "http://localhost:5000/api";
+const BASE_URL  ="https://xicom-backend-2.onrender.com/api";
 
-/* ================= UPLOAD FILE ================= */
+
 export const uploadFile = async (file: File) => {
   try {
     const formData = new FormData();
@@ -21,7 +22,7 @@ export const uploadFile = async (file: File) => {
   }
 };
 
-/* ================= CREATE CANDIDATE ================= */
+
 export const createCandidate = async (data: any) => {
   try {
     const response = await axios.post(`${BASE_URL}/candidate`, data);

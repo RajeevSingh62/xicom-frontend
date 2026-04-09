@@ -1,27 +1,20 @@
 "use client";
 
-
 import { createCandidate, uploadFile } from "@/src/services/api";
 import { FormValues } from "@/src/types/form.type";
 import { isValidAge } from "@/src/validator/validator";
 import { useForm, useFieldArray } from "react-hook-form";
 
-
 export default function FormContainer() {
-const {
-  register,
-  handleSubmit,
-  watch,
-  control,
-} = useForm<FormValues>({
-  defaultValues: {
-    sameAsResidential: false,
-    documents: [
-      { fileName: "", fileType: "", file: undefined as any },
-      { fileName: "", fileType: "", file: undefined as any },
-    ],
-  },
-});
+  const { register, handleSubmit, watch, control } = useForm<FormValues>({
+    defaultValues: {
+      sameAsResidential: false,
+      documents: [
+        { fileName: "", fileType: "", file: undefined as any },
+        { fileName: "", fileType: "", file: undefined as any },
+      ],
+    },
+  });
 
   const { fields } = useFieldArray({
     control,
@@ -30,60 +23,55 @@ const {
 
   const sameAsResidential = watch("sameAsResidential");
 
-
-const onSubmit = async (data: FormValues) => {
-  // 🔥 Age validation
-  if (!isValidAge(data.dob)) {
-    alert("Age must be at least 18");
-    return;
-  }
-
-  try {
-    // Upload each document sequentially and collect URLs
-    const documentsWithUrls = [];
-    for (const doc of data.documents) {
-      if (doc.file && doc.file[0]) {
-        const uploadResponse = await uploadFile(doc.file[0]);
-        if (uploadResponse.success) {
-          documentsWithUrls.push({
-            fileName: doc.fileName,
-            fileType: doc.fileType,
-            fileUrl: uploadResponse.data.fileUrl,
-          });
-        } else {
-          throw new Error("Upload failed");
-        }
-      } else {
-        throw new Error("File missing");
-      }
+  const onSubmit = async (data: FormValues) => {
+    if (!isValidAge(data.dob)) {
+      alert("Age must be at least 18");
+      return;
     }
 
-    // Construct the simplified flat payload
-    const payload = {
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email,
-      dob: data.dob,
-      resStreet1: data.resStreet1,
-      resStreet2: data.resStreet2,
-      perStreet1: data.sameAsResidential ? data.resStreet1 : data.perStreet1,
-      perStreet2: data.sameAsResidential ? data.resStreet2 : data.perStreet2,
-      documents: documentsWithUrls,
-    };
+    try {
+      const documentsWithUrls = [];
+      for (const doc of data.documents) {
+        if (doc.file && doc.file[0]) {
+          const uploadResponse = await uploadFile(doc.file[0]);
+          if (uploadResponse.success) {
+            documentsWithUrls.push({
+              fileName: doc.fileName,
+              fileType: doc.fileType,
+              fileUrl: uploadResponse.data.fileUrl,
+            });
+          } else {
+            throw new Error("Upload failed");
+          }
+        } else {
+          throw new Error("File missing");
+        }
+      }
 
-    const res = await createCandidate(payload);
-    console.log("SUCCESS:", res);
-  } catch (err) {
-    console.error(err);
-  }
-};
+      const payload = {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        dob: data.dob,
+        resStreet1: data.resStreet1,
+        resStreet2: data.resStreet2,
+        perStreet1: data.sameAsResidential ? data.resStreet1 : data.perStreet1,
+        perStreet2: data.sameAsResidential ? data.resStreet2 : data.perStreet2,
+        documents: documentsWithUrls,
+      };
+
+      const res = await createCandidate(payload);
+      console.log("SUCCESS:", res);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
     <div className="form-wrapper">
       <h1 className="title">MERN STACK MACHINE TEST</h1>
 
       <form className="form" onSubmit={handleSubmit(onSubmit)}>
-    
         <div className="row">
           <input
             placeholder="First Name *"
@@ -100,13 +88,9 @@ const onSubmit = async (data: FormValues) => {
             placeholder="Email *"
             {...register("email", { required: true })}
           />
-          <input
-            type="date"
-            {...register("dob", { required: true })}
-          />
+          <input type="date" {...register("dob", { required: true })} />
         </div>
 
-  
         <h3>Residential Address</h3>
         <div className="row">
           <input
@@ -140,7 +124,6 @@ const onSubmit = async (data: FormValues) => {
           />
         </div>
 
-     
         <h3>Upload Documents</h3>
 
         {fields.map((field, index) => (
